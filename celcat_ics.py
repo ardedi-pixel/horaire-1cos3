@@ -27,6 +27,8 @@ UA = "Mozilla/5.0 (horaire-1cos3; abonnement personnel; 3 requetes par jour)"
 
 ROOM_WORDS = re.compile(r"\b(salle|local|auditoire|aud|gym|gymnase|piscine|labo|laboratoire|hall|amphi|bâtiment|bat|terrain|dojo|studio)\b", re.I)
 GROUP_LIKE = re.compile(r"^\d?[A-Z]{2,6}\d{0,3}[A-Z]?$")
+MORE_GROUPS = re.compile(r"^\(\s*\d+\s+(more|autres?)\b", re.I)  # « (66 more...) » : suite tronquée de la liste des groupes
+ROOM_CODE = re.compile(r"^[A-Z]{1,6}\d{1,3}[A-Z]?\b")  # code de bâtiment, ex. « MO84 119 »
 TIME_LIKE = re.compile(r"^\d{1,2}[:h]\d{2}")
 
 
@@ -91,7 +93,7 @@ def classify(ev):
     modules = as_list(ev.get("modules"))
     sites = as_list(ev.get("sites"))
     cat = (ev.get("eventCategory") or "").strip()
-    kinds, rooms, title = [], [], ""
+    kinds, rooms, notes, title = [], [], [], ""
     for ln in lines:
         low = ln.lower()
         if modules and any(ln.startswith(m) for m in modules):
@@ -101,19 +103,24 @@ def classify(ev):
             kinds.append("categorie")
         elif any(low == s_.lower() for s_ in sites):
             kinds.append("site")
-        elif GROUP_LIKE.match(ln.replace(" ", "")):
+        elif GROUP_LIKE.match(ln.replace(" ", "")) or MORE_GROUPS.match(ln):
             kinds.append("groupe")
         elif TIME_LIKE.match(ln):
             kinds.append("heure")
-        elif re.search(r"\d", ln) or ROOM_WORDS.search(ln):
+        elif ROOM_CODE.match(ln) or ROOM_WORDS.search(ln) or "[" in ln:
             kinds.append("salle")
             rooms.append(ln)
+        elif re.search(r"\d", ln) and len(ln.split()) >= 2:
+            kinds.append("precision")  # ex. « Tutorat séance 1 » : ajouté au titre
+            notes.append(ln)
         else:
             kinds.append("autre")
-    if not title and lines and kinds[0] == "autre" and len(lines[0].split()) >= 3:
-        title = lines[0]  # activité sans code de cours, titre en plusieurs mots
+    if not title and lines and kinds[0] == "autre" and len(lines[0].split()) >= 2:
+        title = lines[0]  # activité sans code de cours (« Congé d'hiver », « EntreCOS Etudiant.es »)
     if not title:
         title = re.sub(r"^HE\s+", "", cat) if cat.startswith("HE ") else "Activité (horaire Vinci)"
+    if notes and modules:
+        title = f"{title} · {notes[0]}"
     cancelled = "annul" in " ".join([cat] + lines).lower()
     return {"title": title, "rooms": rooms, "sites": sites if not rooms else [], "cat": cat if not modules else "",
             "cancelled": cancelled, "kinds": kinds}
@@ -174,8 +181,11 @@ def build_ics(events) -> str:
         if loc:
             L.append(f"LOCATION:{esc(loc)}")
         L.append(f"DESCRIPTION:{esc(desc)}")
+        off = bool(re.search(r"cong[ée]|vacances|férié", info["title"], re.I)) or (end - start) >= timedelta(hours=8)
         if info["cancelled"]:
             L += ["STATUS:CANCELLED", "TRANSP:TRANSPARENT"]
+        elif off:
+            L.append("TRANSP:TRANSPARENT")  # congé ou journée entière : pas d'alerte
         elif not ev.get("allDay"):
             L += ["BEGIN:VALARM", "ACTION:DISPLAY", f"DESCRIPTION:{esc(info['title'])}",
                   f"TRIGGER:-PT{ALARM_MIN}M", "END:VALARM"]
