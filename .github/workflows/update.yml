@@ -1,0 +1,33 @@
+name: Mise à jour de l'horaire
+
+on:
+  schedule:
+    - cron: "17 5,11,17 * * *"   # 6 h 17, 12 h 17 et 18 h 17 à Bruxelles (heure d'hiver)
+  workflow_dispatch:
+  push:
+    paths:
+      - "celcat_ics.py"
+      - ".github/workflows/update.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: horaire
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire l'horaire et écrire le fichier iCal
+        run: python3 celcat_ics.py
+      - name: Enregistrer
+        run: |
+          git config user.name "horaire-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 1cos3.ics status.json 2>/dev/null || git add status.json
+          git diff --cached --quiet || git commit -m "Horaire mis à jour"
+          git push
