@@ -807,6 +807,22 @@ DESCRIPTION:Groupe 1COS3\nSource : horaire.vinci.be
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:2b42ff815ab1b1bc071d@horaire-1cos3
+DTSTAMP:20260101T000000Z
+DTSTART:20270108T071500Z
+DTEND:20270108T091500Z
+SUMMARY:Examen écrit session anticipée de janvier !!!! Uniquement pour é
+ tudiants dont demande a été acceptée !
+LOCATION:MO84 12 - A (demi salle)
+DESCRIPTION:Mo84 Examen écrit Q1\nGroupe 1COS3\nSource : horaire.vinci.be
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Examen écrit session anticipée de janvier !!!! Uniquement pou
+ r étudiants dont demande a été acceptée !
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:14d863b00e0f19d3c586@horaire-1cos3
 DTSTAMP:20260101T000000Z
 DTSTART:20270111T071500Z
