@@ -684,12 +684,13 @@ UID:20d214afc7f0cdd0c497@horaire-1cos3
 DTSTAMP:20260101T000000Z
 DTSTART:20270115T071500Z
 DTEND:20270115T093500Z
-SUMMARY:Mouvement et APS
-LOCATION:MO84 114
+SUMMARY:Mouvement et APS · 11 étudiant.e.s attendu.e.s
+LOCATION:MO84 114 · Pour accéder au local ABS\, l'étudiant.e doit se pr
+ ésenter avec son PAI.
 DESCRIPTION:Groupe 1COS3\nSource : horaire.vinci.be
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Mouvement et APS
+DESCRIPTION:Mouvement et APS · 11 étudiant.e.s attendu.e.s
 TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
