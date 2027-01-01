@@ -1,12 +1,12 @@
 {
-  "derniere_execution": "2026-12-31T22:39:59Z",
+  "derniere_execution": "2027-01-01T13:40:19Z",
   "groupe": "1COS3",
   "periode": [
-    "2026-12-17",
-    "2027-04-30"
+    "2026-12-18",
+    "2027-05-01"
   ],
   "ok": true,
-  "evenements": 147,
+  "evenements": 145,
   "message": "Fichier à jour",
   "champs_celcat": [
     "allDay",
